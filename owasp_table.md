@@ -1,0 +1,2 @@
+ITEM | APPLY TO MY APP | WHY, POINTING AT A PART OF MY SYSTEM
+LLM01 - Prompt Injection | Applies | It points at agent part because in terms of direct prompt injection where attacker(or user if unintentional) directly write prompts and tell the system to do something not intended by us. It also applies in multimodal rag in terms of hiding instructions in images. If the model output trigger tools such as our MCP notes retriever tool it can cause damage beyond chat.

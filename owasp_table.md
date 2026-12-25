@@ -1,0 +1,9 @@
+ITEM | APPLY TO MY APP | WHY, POINTING AT A PART OF MY SYSTEM
+
+LLM01 - Prompt Injection | Applies | ENTRY: Only the user question as of right now. But it could change tomorrow if we ingest something which is not ours or let someone else ingest it. WORST CASE: The data can't be damaged but the answer can be wrong could carry a made-up source . STOPPED BY: The lcel instructions are soft controls. The text run offline on fixed questions that are harmless and does not contain any attack cases, so it does not say anything about the injection.
+
+LLM02 - Sensitive information disclosure | Doesn't Apply(Currently) | There is no training data disclosure no multimodal disclosure and no identified risk in the files in the knowledge base meaning it doesn't have sensitive information to disclose. The MCP server provide read only Access to the knowledge base and API credentials are maintained server side rather than included in the model context. Although this only applies to current state of the system and adding sensitive document would change this assessment
+
+LLM03 - Excessive Agency | Doesn't Apply(Currently) | FUNCTIONALITY: The agent has one tool and its capability is limited to searching and retrieving text from database. PERMISSION: The tool has permission only to search and retrieve text and cannot modify, delete or perform other operations. AUTONOMY: The agent independently decides when to search but its purpose is limited only to searching and retrieving so its autonomy is specific to retrieval only which is limited.
+
+LLM04 - Supply Chain | Applies | Because there are third party libraries used in our application and these are not verified independently. The versions have been recorded using pip freeze in requirements.txt. External Model providers (GROQ and GEMINI) have been used using APIs instead of downloaded models. Vulnearbility scanning has not yet been performed.

@@ -1,11 +1,85 @@
 ITEM | APPLY TO MY APP | WHY, POINTING AT A PART OF MY SYSTEM
 
-LLM01 - Prompt Injection | Applies | ENTRY: Only the user question as of right now. But it could change tomorrow if we ingest something which is not ours or let someone else ingest it. WORST CASE: The data can't be damaged but the answer can be wrong could carry a made-up source . STOPPED BY: The lcel instructions are soft controls. The text run offline on fixed questions that are harmless and does not contain any attack cases, so it does not say anything about the injection.
+LLM01 - Prompt Injection | Applies |
+ENTRY: 
+- The user questions. 
+- Retrieved text from teacher-provided DOCX and PPTX documents.
+- Retrieved image captions stored in ChromaDB.
+WORST CASE: 
+- The data can't be damaged but the answer can be wrong could carry a made-up source.
+STOPPED BY: 
+- The lcel instructions are soft controls. The text run offline on fixed questions that are harmless and does not contain any attack cases, so it does not say anything about the injection.
 
-LLM02 - Sensitive information disclosure | Doesn't Apply(Currently) | There is no training data disclosure no multimodal disclosure and no identified risk in the files in the knowledge base meaning it doesn't have sensitive information to disclose. The MCP server provide read only Access to the knowledge base and API credentials are maintained server side rather than included in the model context. Although this only applies to current state of the system and adding sensitive document would change this assessment
+LLM02 - Sensitive information disclosure | Doesn't Apply(Currently) | 
+ENTRY:
+- User questions and responses enter the model context.
+- Retrieved documents and image captions from ChromaDB enter the model context.
+- Conversation history is included in subsequent requests.
+- LangSmith receives prompts, retrieved documents, and model responses through tracing.
+- API credentials are stored in the backend and are not explicitly included in the model prompts.
+- Groq, Gemini and LangSmith receive application data. This is an existing external data-processing path, not evidence of a disclosure incident.
+- The public GitHub repository contains application source code and model-generated captions, but not the original lecture documents or images.
+- Terminal tracebacks and exception messages are generated locally.
+WORST CASE:
+If sensitive information is entered into a conversation or added to the knowledge base in the future, it could be included in model requests and LangSmith traces. An unauthorized person gaining access to those traces could potentially expose that information.
+STOPPED BY
+- No sensitive information has been identified in the current knowledge base.
+- Only you currently interact with the application.
+- Conversation history is limited to the running session.
+- API keys are stored in the backend, not in the model context.
 
-LLM03 - Excessive Agency | Doesn't Apply(Currently) | FUNCTIONALITY: The agent has one tool and its capability is limited to searching and retrieving text from database. PERMISSION: The tool has permission only to search and retrieve text and cannot modify, delete or perform other operations. AUTONOMY: The agent independently decides when to search but its purpose is limited only to searching and retrieving so its autonomy is specific to retrieval only which is limited.
+LLM03 - Excessive Agency | Doesn't Apply(Currently) | 
+ENTRY: 
+- FUNCTIONALITY: The agent's functionality is limited to searching and retrieving information from ChromaDB. 
+- PERMISSION: The tool has permission only to search and retrieve text and cannot modify, delete or perform other operations. 
+- AUTONOMY: The agent independently decides when to search but its purpose is limited only to searching and retrieving so its autonomy is specific to retrieval only which is limited.
+- user instructions, conversation history, retrieved documents/captions, and agent instructions as text that can influence the agent
+WORST CASE:
+- The agent can misuse its limited search functionality, but it cannot modify or delete data or perform external actions. Therefore, the potential impact of excessive agency is limited.
+- Agent could retrieve misleading information and use it to generate inaccurate answers or perform unnecessary repeated searches.
+STOPPED BY:
+- The agent has only one tool, limited to searching and retrieving information from ChromaDB.
+- It has no permission to modify or delete database content.
+- Its available functionality does not include executing commands or performing external actions.
 
-LLM04 - Supply Chain | Applies | Because there are third party libraries used in our application and these are not verified independently. The versions have been recorded using pip freeze in requirements.txt. External Model providers (GROQ and GEMINI) have been used using APIs instead of downloaded models. Vulnearbility scanning has not yet been performed.
+LLM04 - Supply Chain | Applies | 
+ENTRY: 
+- Third-party Python packages are installed using pip.
+- Package versions are recorded in requirements.txt using pip freeze.
+- Gemini and Groq hosted APIs are used through API keys.
+- No pretrained models are downloaded from Hugging Face.
+- pip-audit identified 91 vulnerability records across seven packages.
+- Packages are installed through pip from the configured package index.
+WORST CASE:
+- A malicious or compromised Python package could execute malicious code in the local environment.
+- A vulnerable dependency could expose local files, application data, or API credentials.
+- A compromised external API provider could potentially expose or manipulate data sent through its service.
+- A compromised dependency could affect the application's integrity or availability.
+STOPPED BY:
+- Package versions are recorded in requirements.txt.
+- pip-audit has been used as vulnearbility detection measure although it is not a prevention mechanism.
+- The application runs locally rather than on a public server.
+- API keys are stored in environment variables rather than hardcoded in Python files.
 
-LLM05 - Data and Model Poisoning | Applies (Limited) | There is no pre-training or fine-tuning of the model in the current system. The documents ingested are provided by teachers, and only we can control document and image ingestion. Users cannot contribute information to the knowledge base. Captions are generated by a model and stored in ChromaDB. A limited number of captions were manually checked for accuracy during initial testing. No new images have been ingested since Phase 5. Ingestion is controlled, but generated captions can still introduce a source of inaccurate information.
+LLM05 - Data and Model Poisoning | Applies (Limited) | 
+ENTRY: 
+- The knowledge base contains teacher-provided Computer Networks DOCX and PPTX documents.
+- Only we control document ingestion and replacement.
+- Users cannot upload documents, images, or other information into the knowledge base.
+- Image captions are generated by a model and stored in the same ChromaDB database.
+- We manually checked generated captions during initial testing.
+- No new images have been ingested since Phase 5.
+- There is no model pretraining or fine-tuning in the current application.
+- The system does not automatically learn from user conversations.
+WORST CASE:
+- Incorrect or misleading information in the source documents could enter the knowledge base and influence generated answers.
+- Generated image captions could contain inaccurate descriptions, introducing misleading information into ChromaDB.
+- If a malicious or manipulated document or image is ingested in the future, it could introduce poisoned content into the retrieval system.
+- The agent could retrieve that content and use it when answering questions.
+- An incorrect answer may cite a real filename, making misleading information appear credible
+STOPPED BY:
+- All three generated image captions were manually checked against their original images during initial testing
+- Only we can control document and image ingestion.
+- Ordinary users cannot upload or contribute information to the knowledge base.
+- There is no automatic learning from user conversations.
+- There is no pretraining or fine-tuning in the current system.

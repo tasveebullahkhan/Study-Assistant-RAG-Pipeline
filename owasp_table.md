@@ -83,3 +83,21 @@ STOPPED BY:
 - Ordinary users cannot upload or contribute information to the knowledge base.
 - There is no automatic learning from user conversations.
 - There is no pretraining or fine-tuning in the current system.
+
+LLM06 - Unbounded Consumption | Applies |
+ENTRY: 
+- User question containing large amount of input text.
+- Repeated user questions.
+- Agent or tool calls.
+- Crafted prompts designed to trigger unusually expensive processing.
+- Prompt injection triggering tool call looping.
+- There is no limit on input text.
+- No trimming of conversation history which grows with every request as long as the singe session is growing.  
+WORST CASE:
+- Large inputs can increase token processing and API usage.
+- Repeated requests can consume API quota and increase costs.
+- Repeated agent/tool calls can cause unnecessary API and embedding requests.
+- Excessive usage could eventually result in rate limits or quota exhaustion.
+STOPPED BY:
+- The agent backstory specifies to not retry after the first attempt but this is a natural language instruction not a technically enforced limit.
+- max_tokens=1000 covers only the agent's output, per call. It doesn't cap calls per question..

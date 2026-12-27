@@ -87,7 +87,6 @@ course_agent = Agent(
     llm=llm,
     tools=[search_course_notes],
 )
-
 # Task that is needed to be done
 course_task = Task(
     description="Given this conversation history: {history_text}\n\n Answer accurately according to this asked question regarding computer networks: {question}",

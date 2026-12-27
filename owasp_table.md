@@ -100,4 +100,4 @@ WORST CASE:
 - Excessive usage could eventually result in rate limits or quota exhaustion.
 STOPPED BY:
 - The agent backstory specifies to not retry after the first attempt but this is a natural language instruction not a technically enforced limit.
-- max_tokens=1000 covers only the agent's output, per call. It doesn't cap calls per question..
+- max_tokens=1000 covers only the agent's output, per call. It doesn't cap calls per question.

@@ -1,7 +1,6 @@
 from langsmith.integrations.otel import OtelSpanProcessor
 from opentelemetry import trace
 from opentelemetry.sdk.trace import TracerProvider
-from opentelemetry.instrumentation.crewai import CrewAIInstrumentor
 from openinference.instrumentation.litellm import LiteLLMInstrumentor
 from dotenv import load_dotenv
 

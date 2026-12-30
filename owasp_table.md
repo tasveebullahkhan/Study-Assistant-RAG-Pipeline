@@ -1,3 +1,5 @@
+These items covers agent.py not the MCP server
+
 ITEM | APPLY TO MY APP | WHY, POINTING AT A PART OF MY SYSTEM
 
 LLM01 - Prompt Injection | Applies |
@@ -8,7 +10,7 @@ ENTRY:
 WORST CASE: 
 - The data can't be damaged but the answer can be wrong could carry a made-up source.
 STOPPED BY: 
-- The lcel instructions are soft controls. The text run offline on fixed questions that are harmless and does not contain any attack cases, so it does not say anything about the injection.
+- The agents's expected output instructions are soft controls. The test run offline on fixed questions that are harmless and does not contain any attack cases, so it does not say anything about the injection.
 
 LLM02 - Sensitive information disclosure | Doesn't Apply(Currently) | 
 ENTRY:
@@ -27,6 +29,7 @@ STOPPED BY
 - Only you currently interact with the application.
 - Conversation history is limited to the running session.
 - API keys are stored in the backend, not in the model context.
+- .env and .gitignore check
 
 LLM03 - Excessive Agency | Doesn't Apply(Currently) | 
 ENTRY: 
@@ -90,9 +93,8 @@ ENTRY:
 - Repeated user questions.
 - Agent or tool calls.
 - Crafted prompts designed to trigger unusually expensive processing.
-- Prompt injection triggering tool call looping.
-- There is no limit on input text.
-- No trimming of conversation history which grows with every request as long as the singe session is growing.  
+- Prompt injection triggering tool call looping.  
+- By default the current max_iter value is 25 (We haven't set max_iter by ourselves yet).
 WORST CASE:
 - Large inputs can increase token processing and API usage.
 - Repeated requests can consume API quota and increase costs.
@@ -100,4 +102,20 @@ WORST CASE:
 - Excessive usage could eventually result in rate limits or quota exhaustion.
 STOPPED BY:
 - The agent backstory specifies to not retry after the first attempt but this is a natural language instruction not a technically enforced limit.
-- max_tokens=1000 covers only the agent's output, per call. It doesn't cap calls per question.
+- max_tokens=1000 per agent call only.
+- There is no limit on input text.
+- No trimming of conversation history which grows with every request as long as the singe session is growing.
+
+LLM07 | Misinformation | Applies |
+ENTRY:
+- User queries or prompts crafted to create misinformation. (LLM01)
+- Even for queries that are not crafted the model itself can create misinformation
+- Retrieved course notes(LLM05) or image captions containing incorrect information.
+- Conversation history that later develops misinformation.
+WORST CASE:
+- Model cites correct document but that documents actually does not support the claim. The citation is right but the answer itself is wrong which creates the illusion of a right answer.
+- The agent was seen to invent a filename (which I do not remember correctly right now) that wasn't present in the course notes. 
+STOPPED BY:
+- Expected output instructions that tell the model to use retrieved content and cite only return documents.
+- Agent knowing what to say when no relevant documents are found as an instruction, no relevance threshold applies on this path.
+- These all are prompt instructions and these do not guraentee that the model claims are accurate or its citation genuinely support these.

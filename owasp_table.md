@@ -115,13 +115,16 @@ ENTRY:
 - Even for queries that are not crafted the model itself can create misinformation
 - Retrieved course notes(LLM05) or image captions containing incorrect information.
 - Conversation history that later develops misinformation.
+- Questions outside the notes are answered from general knowledge.
 WORST CASE:
 - Model cites correct document but that documents actually does not support the claim. The citation is right but the answer itself is wrong which creates the illusion of a right answer.
 - The agent was seen to invent a filename (which I do not remember correctly right now) that wasn't present in the course notes. 
+- A general-knowledge answer could be inaccurate or incorrectly presented as information retrieved from the course notes.
 STOPPED BY:
 - Expected output instructions that tell the model to use retrieved content and cite only return documents.
 - Agent knowing what to say when no relevant documents are found as an instruction, no relevance threshold applies on this path.
 - These all are prompt instructions and these do not guraentee that the model claims are accurate or its citation genuinely support these.
+- Agent answering question outside the context is design decision. The agent recognises the mismatch and disclosed it. But there is no manual threshold or check.
 
 LLM08 | Hidden Context Exposure | Applies(Currectly limited) |
 ENTRY:
@@ -142,3 +145,23 @@ STOPPED BY:
 - The public repository contains intentionally published project instructions, not identified secret information.
 - No identified application rule depends on users being unaware of the agent instructions, although knowing them could help users construct more targeted prompt-injection attacks
 - No specific technical mechanism is implemented to prevent system-prompt or hidden-context disclosure.
+
+LLM09 | Vector and Embedding Weaknesses | Doesn't apply(Currently) |
+ENTRY: 
+- User queries processed into embedding for similarity search.
+- Retrieved chunks returned from chromadb to the application.
+- Document and image ingestion controlled exculsively by me.
+WORST CASE:
+- An attacker introduces crafted documents or images to manipulate similarity search and influence retrieved results.
+- An attacker obtains raw embedding vectors and attempts to reconstruct the original information.
+- An attacker accesses another user's documents through inadequate data isolation.
+- An attacker manipulates retrieval results to suppress relevant information or return misleading content.
+- However non of these applies (reasons mentioned in next portion).
+STOPPED BY:
+- Only we can ingest documents and images into the knowledge base; ordinary users have no upload functionality.
+- ChromaDB runs locally and isn't included in the public GitHub repository.
+- The application currently has only one user and no multi-user document access. However if more users or private files of the users are added than retriving with no filter becomes a weakness.
+- The knowledge base contains course material, not identified sensitive information. So revealing vectors and inversion of these does not mean our application is in danger since the retrieved vectors contain no sensitive information. It may still be a vector-security weakness, but its impact on my particular is none right now.
+- No stored or backup folder is tracked
+- An HTTPS question got IPv4/IPv6 chunks back. Only the model's judgment ignored them. Retrieval rejected nothing.
+- Editing a source file doesn't update the existing store. For that we would rebuild.

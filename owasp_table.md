@@ -3,12 +3,15 @@ These items covers agent.py not the MCP server
 ITEM | APPLY TO MY APP | WHY, POINTING AT A PART OF MY SYSTEM
 
 LLM01 - Prompt Injection | Applies |
+
 ENTRY: 
 - The user questions. 
 - Retrieved text from teacher-provided DOCX and PPTX documents.
 - Retrieved image captions stored in ChromaDB.
+
 WORST CASE: 
 - The data can't be damaged but the answer can be wrong could carry a made-up source.
+
 STOPPED BY: 
 - The agents's expected output instructions are soft controls. The test run offline on fixed questions that are harmless and does not contain any attack cases, so it does not say anything about the injection.
 
@@ -119,3 +122,23 @@ STOPPED BY:
 - Expected output instructions that tell the model to use retrieved content and cite only return documents.
 - Agent knowing what to say when no relevant documents are found as an instruction, no relevance threshold applies on this path.
 - These all are prompt instructions and these do not guraentee that the model claims are accurate or its citation genuinely support these.
+
+LLM08 | Hidden Context Exposure | Applies(Currectly limited) |
+ENTRY:
+- User questions designed to extract system prompts.
+- Attempts to reveal internal tool descriptions, schemas and application details.
+- Publicly accessible agent instructions, task text and tool descriptions.
+- Retrieved chunks from teacher-provided documents supplied to the model.
+- Generated image captions supplied to the model.
+- Conversation history included in subsequent model requests.
+WORST CASE:
+- Publicly available instructions and tool descriptions help an attacker construct targeted prompt-injection attempts.
+- An attacker extracts non-public retrieved document content or conversation history.
+- The model reveals internal runtime context that isn't publicly available.
+- For right now the only i can use the application so the impact is low and may change when more users start using it.
+STOPPED BY:
+- API credentials are loaded through environment variables rather than intentionally included in model prompts.
+- .env is excluded from GitHub through .gitignore.
+- The public repository contains intentionally published project instructions, not identified secret information.
+- No identified application rule depends on users being unaware of the agent instructions, although knowing them could help users construct more targeted prompt-injection attacks
+- No specific technical mechanism is implemented to prevent system-prompt or hidden-context disclosure.

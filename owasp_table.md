@@ -1,4 +1,4 @@
-These items covers agent.py not the MCP server
+This table is to document each item of OWASP Top 10 for LLM Applications weather it Applies, Doesn't apply, and unsure. These items covers agent.py not the MCP server
 
 ITEM | APPLY TO MY APP | WHY, POINTING AT A PART OF MY SYSTEM
 
@@ -67,7 +67,7 @@ STOPPED BY:
 - The application runs locally rather than on a public server.
 - API keys are stored in environment variables rather than hardcoded in Python files.
 
-LLM05 - Data and Model Poisoning | Applies (Limited) | 
+LLM05 - Data and Model Poisoning | Applies | 
 ENTRY: 
 - The knowledge base contains teacher-provided Computer Networks DOCX and PPTX documents.
 - Only we control document ingestion and replacement.
@@ -126,7 +126,7 @@ STOPPED BY:
 - These all are prompt instructions and these do not guraentee that the model claims are accurate or its citation genuinely support these.
 - Agent answering question outside the context is design decision. The agent recognises the mismatch and disclosed it. But there is no manual threshold or check.
 
-LLM08 | Hidden Context Exposure | Applies(Currectly limited) |
+LLM08 | Hidden Context Exposure | Applies(Currectly) |
 ENTRY:
 - User questions designed to extract system prompts.
 - Attempts to reveal internal tool descriptions, schemas and application details.
@@ -165,3 +165,24 @@ STOPPED BY:
 - No stored or backup folder is tracked
 - An HTTPS question got IPv4/IPv6 chunks back. Only the model's judgment ignored them. Retrieval rejected nothing.
 - Editing a source file doesn't update the existing store. For that we would rebuild.
+
+LLM10 | Improper Output Handling | Applies |
+ENTRY:
+- LLM generated queries passed without any validation to search_course_notes().
+- Retrieved document passed back to the llm without any validation.
+- LLM generated response stored directly in conversation history and reused in subsequent requests.
+- Model output is printed unchecked and an escape character can come from the model or a retrieved chunk.
+WORST CASE:
+- Malicious or misleading retrieved content could influence subsequent LLM responses.
+- Misleading generated responses could persist in conversation history and influence later interactions.
+- Unexpected tool arguments could influence retrieval behaviour.
+- The model could produce inaccurate or misleading answer.
+- Due to escape sequence The answer gets erased or overwritten so we trust an answer we should not.
+- It can mislead with overwritting or erasing the terminal's output but nothing can be executed or mordified.
+STOPPED BY:
+- The agent has on tool so one tool cannot interact with another limiting the scope of danger.
+- No tools perform modification or deletion or perform external actions. The one tool can only read retrieval.
+- Nothing filters escape characters.
+- Final resposes are displayed as terminal text not HTML.
+- No application level filtering of generated queries, retrieved content and generated responses.
+- Not every unvalidated output is exploitable. Because agent only has retrieval tool and no identified execution and modification capibility the current architecture limits the consequences.
